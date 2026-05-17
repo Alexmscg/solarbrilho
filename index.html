@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolarBrilho — Limpeza Profissional de Placas Solares</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sun: #F5A623;
+    --sun-dark: #D4881A;
+    --sun-light: #FFF3D6;
+    --sky: #0A6EBD;
+    --sky-dark: #074F8A;
+    --sky-light: #E6F3FB;
+    --clean: #1DB87A;
+    --clean-light: #E3F9F0;
+    --dark: #0D1B2A;
+    --mid: #1E3A5F;
+    --text: #2C3E50;
+    --text-muted: #6B7C93;
+    --white: #FFFFFF;
+    --off-white: #F8F9FC;
+    --border: rgba(0,0,0,0.08);
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px; gap: 12px;
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--sky);
+    letter-spacing: 2px;
+    display: flex; align-items: center; gap: 8px;
+    flex-shrink: 0;
+  }
+  .nav-logo span { color: var(--sun); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--text); font-weight: 600; font-size: 0.9rem; transition: color .2s; }
+  .nav-links a:hover { color: var(--sky); }
+  .nav-cta {
+    background: var(--sun); color: var(--dark); border: none;
+    padding: 10px 18px; border-radius: 50px; font-weight: 800;
+    font-size: 0.85rem; cursor: pointer; transition: transform .2s, background .2s;
+    text-decoration: none; white-space: nowrap; flex-shrink: 0;
+    line-height: 1.2;
+  }
+  .nav-cta:hover { background: var(--sun-dark); transform: scale(1.04); }
+  .nav-toggle { display: none; background: none; border: none; cursor: pointer; padding: 4px; flex-shrink: 0; }
+  .nav-toggle span { display: block; width: 24px; height: 2px; background: var(--text); margin: 5px 0; border-radius: 2px; transition: .3s; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--dark) 0%, var(--mid) 60%, #0A6EBD 100%);
+    display: flex; align-items: center;
+    padding: 100px 5% 60px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -100px; right: -100px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(245,166,35,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: pulse 4s ease-in-out infinite;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -80px; left: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(10,110,189,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+  .hero-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%;
+    position: relative; z-index: 1;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(245,166,35,0.15); border: 1px solid rgba(245,166,35,0.4);
+    color: var(--sun); border-radius: 50px; padding: 6px 16px;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 1.5rem;
+  }
+  .hero-badge::before { content: ''; }
+  .hero-badge i { font-size: 1rem; }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    color: var(--white); line-height: 1.05; margin-bottom: 1.5rem;
+    letter-spacing: 2px;
+  }
+  .hero h1 .highlight {
+    color: var(--sun);
+    text-shadow: 0 0 30px rgba(245,166,35,0.4);
+  }
+  .hero p {
+    color: rgba(255,255,255,0.75); font-size: 1.1rem; line-height: 1.7;
+    margin-bottom: 2.5rem; max-width: 480px;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--sun); color: var(--dark);
+    padding: 16px 32px; border-radius: 50px;
+    font-weight: 800; font-size: 1rem; text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,166,35,0.4); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.1); color: var(--white);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 16px 32px; border-radius: 50px;
+    font-weight: 700; font-size: 1rem; text-decoration: none;
+    transition: background .2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.18); }
+
+  /* HERO STATS */
+  .hero-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 3rem;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius-sm); padding: 1rem; text-align: center;
+  }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: var(--sun); }
+  .stat-label { color: rgba(255,255,255,0.6); font-size: 0.78rem; font-weight: 600; margin-top: 2px; }
+
+  /* SOLAR PANEL VISUAL */
+  .hero-visual { display: flex; align-items: center; justify-content: center; }
+  .panel-wrapper {
+    position: relative; width: 100%; max-width: 420px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  .panel-img {
+    width: 100%; background: linear-gradient(135deg, #1a3a5c, #0d2a45);
+    border-radius: 20px; padding: 20px; aspect-ratio: 4/3;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+    position: relative; overflow: hidden;
+  }
+  .panel-img::before {
+    content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    animation: shine 3s ease-in-out infinite 1s;
+  }
+  @keyframes shine { 0% { left: -100%; } 100% { left: 200%; } }
+  .cell {
+    background: linear-gradient(135deg, #0d4f7c, #1a6fa8);
+    border-radius: 3px; aspect-ratio: 1;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+  }
+  .cell.dirty { background: linear-gradient(135deg, #3d3520, #5a4f2a); }
+  .cell.clean { background: linear-gradient(135deg, #0d4f7c, #29a8e8); }
+  .panel-label {
+    position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%);
+    background: var(--clean); color: white; border-radius: 50px;
+    padding: 6px 20px; font-size: 0.85rem; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(29,184,122,0.4);
+  }
+  .sun-icon {
+    position: absolute; top: -30px; right: -20px;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, #F5A623, #FF8C00);
+    border-radius: 50%;
+    box-shadow: 0 0 40px rgba(245,166,35,0.6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    animation: spin 20s linear infinite;
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* SECTIONS COMUM */
+  section { padding: 80px 5%; }
+  .section-tag {
+    display: inline-block; background: var(--sky-light); color: var(--sky);
+    border-radius: 50px; padding: 4px 16px; font-size: 0.8rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem;
+  }
+  .section-tag.gold { background: var(--sun-light); color: var(--sun-dark); }
+  .section-tag.green { background: var(--clean-light); color: #0d7a50; }
+  h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: 1px; line-height: 1.1; margin-bottom: 1rem; }
+  .subtitle { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; max-width: 560px; }
+
+  /* POR QUE LIMPAR */
+  .why-section { background: var(--off-white); }
+  .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; max-width: 1200px; margin: 0 auto; }
+  .why-content { }
+  .why-list { list-style: none; margin-top: 2rem; display: flex; flex-direction: column; gap: 1.2rem; }
+  .why-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+    background: white; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.2rem 1.4rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .why-item:hover { transform: translateX(6px); box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+  .why-icon {
+    width: 44px; height: 44px; min-width: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+  }
+  .why-icon.orange { background: var(--sun-light); }
+  .why-icon.blue { background: var(--sky-light); }
+  .why-icon.green { background: var(--clean-light); }
+  .why-item-text h3 { font-size: 1rem; font-weight: 800; margin-bottom: 2px; }
+  .why-item-text p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+
+  /* LOSS METER */
+  .loss-visual {
+    background: white; border: 1px solid var(--border);
+    border-radius: 24px; padding: 2rem; overflow: hidden;
+  }
+  .loss-title { font-weight: 800; font-size: 1.1rem; margin-bottom: 1.5rem; text-align: center; }
+  .meter-row { margin-bottom: 1.4rem; }
+  .meter-label { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.88rem; font-weight: 700; }
+  .meter-bar { height: 14px; border-radius: 50px; background: #EEF0F5; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 50px; position: relative; }
+  .bar-clean { width: 100%; background: linear-gradient(90deg, var(--clean), #27d494); }
+  .bar-dust { width: 75%; background: linear-gradient(90deg, var(--sun), #f0c040); }
+  .bar-dirty { width: 55%; background: linear-gradient(90deg, #e07020, #c05010); }
+  .bar-very { width: 30%; background: linear-gradient(90deg, #c03030, #901010); }
+  .loss-note {
+    text-align: center; margin-top: 1rem; padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem; color: var(--text-muted);
+  }
+  .loss-note strong { color: #c03030; }
+
+  /* VANTAGENS */
+  .advantages-section { background: white; }
+  .advantages-header { max-width: 1200px; margin: 0 auto 3rem; }
+  .advantages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto; }
+  .adv-card {
+    border: 1px solid var(--border); border-radius: 20px; padding: 2rem;
+    transition: transform .25s, box-shadow .25s, border-color .25s;
+    position: relative; overflow: hidden;
+  }
+  .adv-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    border-radius: 20px 20px 0 0;
+  }
+  .adv-card.c1::before { background: linear-gradient(90deg, var(--sky), #29a8e8); }
+  .adv-card.c2::before { background: linear-gradient(90deg, var(--sun), #f5c842); }
+  .adv-card.c3::before { background: linear-gradient(90deg, var(--clean), #27d494); }
+  .adv-card.c4::before { background: linear-gradient(90deg, #9b59b6, #c39bd3); }
+  .adv-card.c5::before { background: linear-gradient(90deg, #e74c3c, #f1948a); }
+  .adv-card.c6::before { background: linear-gradient(90deg, #1abc9c, #76d7c4); }
+  .adv-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.09); border-color: rgba(0,0,0,0.13); }
+  .adv-num { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; color: rgba(0,0,0,0.05); line-height: 1; margin-bottom: -0.5rem; }
+  .adv-emoji { font-size: 2.2rem; margin-bottom: 0.8rem; display: block; }
+  .adv-card h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 0.6rem; }
+  .adv-card p { font-size: 0.92rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* ANTES DEPOIS */
+  .compare-section { background: var(--dark); color: white; }
+  .compare-header { max-width: 1200px; margin: 0 auto 3rem; }
+  .compare-header h2 { color: white; }
+  .compare-header .subtitle { color: rgba(255,255,255,0.6); }
+  .slider-container {
+    max-width: 700px; margin: 0 auto;
+    background: rgba(255,255,255,0.05); border-radius: 24px;
+    padding: 2rem; border: 1px solid rgba(255,255,255,0.1);
+  }
+  .compare-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  .compare-panel { border-radius: 16px; overflow: hidden; position: relative; aspect-ratio: 4/3; }
+  .panel-before {
+    background: linear-gradient(135deg, #2d2416, #4a3c1e);
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 12px;
+  }
+  .panel-after {
+    background: linear-gradient(135deg, #0a2d4a, #0d4f7c);
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 12px;
+  }
+  .mini-cell { border-radius: 3px; aspect-ratio: 1; border: 1px solid rgba(255,255,255,0.06); }
+  .mini-cell.b { background: #5a4830; }
+  .mini-cell.c { background: #1a6fa8; }
+  .panel-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 10px; text-align: center;
+    font-weight: 800; font-size: 0.9rem; letter-spacing: 1px;
+  }
+  .before-overlay { background: rgba(90,72,48,0.85); color: #f0c080; }
+  .after-overlay { background: rgba(29,184,122,0.85); color: white; }
+  .compare-result {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem;
+  }
+  .result-item { text-align: center; padding: 1rem; background: rgba(255,255,255,0.06); border-radius: 12px; }
+  .result-val { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; }
+  .result-val.pos { color: var(--clean); }
+  .result-val.neg { color: #e74c3c; }
+  .result-label { font-size: 0.8rem; color: rgba(255,255,255,0.55); margin-top: 2px; font-weight: 600; }
+
+  /* COMO FUNCIONA */
+  .how-section { background: var(--off-white); }
+  .how-header { max-width: 1200px; margin: 0 auto 3rem; }
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto; position: relative; }
+  .steps-grid::before {
+    content: ''; position: absolute; top: 50px; left: 10%; right: 10%; height: 2px;
+    background: linear-gradient(90deg, var(--sky), var(--sun));
+    z-index: 0;
+  }
+  .step-card {
+    background: white; border: 1px solid var(--border); border-radius: 20px;
+    padding: 1.8rem 1.5rem; text-align: center;
+    position: relative; z-index: 1;
+    transition: transform .25s, box-shadow .25s;
+  }
+  .step-card:hover { transform: translateY(-5px); box-shadow: 0 12px 32px rgba(0,0,0,0.08); }
+  .step-num {
+    width: 52px; height: 52px; background: linear-gradient(135deg, var(--sky), #29a8e8);
+    color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; margin: 0 auto 1.2rem;
+    box-shadow: 0 4px 16px rgba(10,110,189,0.35);
+  }
+  .step-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+  .step-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .step-card p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.55; }
+
+  /* DEPOIMENTOS */
+  .testimonials-section { background: white; }
+  .test-header { max-width: 1200px; margin: 0 auto 3rem; }
+  .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto; }
+  .test-card {
+    border: 1px solid var(--border); border-radius: 20px; padding: 1.8rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .test-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+  .stars { color: var(--sun); font-size: 1.1rem; margin-bottom: 1rem; letter-spacing: 2px; }
+  .test-card blockquote { font-size: 0.95rem; line-height: 1.65; color: var(--text); font-style: italic; margin-bottom: 1.2rem; }
+  .test-author { display: flex; align-items: center; gap: 0.8rem; }
+  .author-avatar {
+    width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1rem; color: white;
+  }
+  .av1 { background: linear-gradient(135deg, #0A6EBD, #29a8e8); }
+  .av2 { background: linear-gradient(135deg, var(--clean), #27d494); }
+  .av3 { background: linear-gradient(135deg, var(--sun), #f5c842); color: var(--dark) !important; }
+  .author-name { font-weight: 800; font-size: 0.95rem; }
+  .author-city { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* FAQ */
+  .faq-section { background: var(--off-white); }
+  .faq-container { max-width: 800px; margin: 0 auto; }
+  .faq-header { margin-bottom: 3rem; }
+  .faq-item { background: white; border: 1px solid var(--border); border-radius: 16px; margin-bottom: 1rem; overflow: hidden; }
+  .faq-question {
+    width: 100%; padding: 1.2rem 1.5rem; display: flex; justify-content: space-between; align-items: center;
+    font-weight: 700; font-size: 1rem; cursor: pointer; background: none; border: none; text-align: left;
+    color: var(--text); transition: color .2s;
+  }
+  .faq-question:hover { color: var(--sky); }
+  .faq-chevron { font-size: 1.2rem; transition: transform .3s; color: var(--sky); }
+  .faq-answer { max-height: 0; overflow: hidden; transition: max-height .35s ease, padding .25s; }
+  .faq-answer p { padding: 0 1.5rem 1.2rem; color: var(--text-muted); font-size: 0.95rem; line-height: 1.65; }
+  .faq-item.open .faq-chevron { transform: rotate(180deg); }
+  .faq-item.open .faq-answer { max-height: 200px; }
+
+  /* CTA FINAL */
+  .cta-section {
+    background: linear-gradient(135deg, var(--mid) 0%, var(--sky) 100%);
+    text-align: center; color: white;
+  }
+  .cta-section h2 { color: white; font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 1rem; }
+  .cta-section p { color: rgba(255,255,255,0.75); font-size: 1.1rem; margin-bottom: 2.5rem; max-width: 520px; margin-left: auto; margin-right: auto; }
+  .cta-form { display: flex; gap: 1rem; max-width: 480px; margin: 0 auto 1.5rem; flex-wrap: wrap; justify-content: center; }
+  .cta-form input {
+    flex: 1; min-width: 200px; padding: 14px 20px;
+    border-radius: 50px; border: 2px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.12); color: white;
+    font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 600;
+    outline: none; transition: border .2s;
+  }
+  .cta-form input::placeholder { color: rgba(255,255,255,0.55); }
+  .cta-form input:focus { border-color: var(--sun); }
+  .btn-wpp {
+    background: #25D366; color: white; border: none;
+    padding: 14px 28px; border-radius: 50px;
+    font-weight: 800; font-size: 1rem; cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+  }
+  .btn-wpp:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,211,102,0.4); }
+  .cta-note { font-size: 0.85rem; color: rgba(255,255,255,0.5); }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark); color: rgba(255,255,255,0.5);
+    padding: 2.5rem 5%;
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;
+  }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: white; letter-spacing: 2px; }
+  .footer-logo span { color: var(--sun); }
+  .footer-copy { font-size: 0.85rem; }
+  .footer-contact { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .footer-phone {
+    display: flex; align-items: center; gap: 8px;
+    color: white; font-weight: 700; font-size: 1rem; text-decoration: none;
+    transition: color .2s;
+  }
+  .footer-phone:hover { color: var(--sun); }
+  .footer-phone i { font-size: 1.2rem; color: #25D366; }
+  .footer-phone-label { font-size: 0.75rem; color: rgba(255,255,255,0.4); text-align: right; }
+
+  /* WHATSAPP FLOAT */
+  .wpp-float {
+    position: fixed; bottom: 28px; right: 24px; z-index: 999;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  }
+  .wpp-tooltip {
+    background: white; color: var(--text); padding: 8px 14px;
+    border-radius: 10px; font-size: 0.82rem; font-weight: 700;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    white-space: nowrap; opacity: 0; transform: translateX(10px);
+    transition: opacity .3s, transform .3s;
+    pointer-events: none;
+  }
+  .wpp-float:hover .wpp-tooltip { opacity: 1; transform: translateX(0); }
+  .wpp-btn {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: #25D366;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 24px rgba(37,211,102,0.5);
+    text-decoration: none; transition: transform .25s, box-shadow .25s;
+    animation: wpp-pulse 2.5s ease-in-out infinite;
+  }
+  .wpp-btn:hover { transform: scale(1.1); box-shadow: 0 10px 32px rgba(37,211,102,0.6); }
+  .wpp-btn i { font-size: 2rem; color: white; }
+  @keyframes wpp-pulse {
+    0%,100% { box-shadow: 0 6px 24px rgba(37,211,102,0.5), 0 0 0 0 rgba(37,211,102,0.4); }
+    50% { box-shadow: 0 6px 24px rgba(37,211,102,0.5), 0 0 0 14px rgba(37,211,102,0); }
+  }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 3rem; text-align: center; }
+    .hero h1 { font-size: clamp(2.5rem, 9vw, 3.8rem); }
+    .hero p { margin: 0 auto 2.5rem; }
+    .hero-btns { justify-content: center; }
+    .hero-visual { display: none; }
+    .hero-stats { grid-template-columns: repeat(3, 1fr); }
+    .why-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .steps-grid::before { display: none; }
+    .compare-panels { grid-template-columns: 1fr; }
+    .compare-result { grid-template-columns: repeat(3, 1fr); }
+    nav { padding: 0 4%; }
+    .nav-links { display: none; }
+    .nav-toggle { display: block; }
+    .nav-links.open {
+      display: flex; flex-direction: column;
+      position: fixed; top: 64px; left: 0; right: 0;
+      background: white; padding: 1.5rem 5%;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      z-index: 99; gap: 1.2rem;
+    }
+    .why-grid { text-align: left; }
+    .advantages-header, .how-header, .test-header, .compare-header { text-align: center; }
+    .advantages-header .subtitle, .how-header .subtitle, .test-header .subtitle, .compare-header .subtitle { margin: 0 auto; }
+    .footer-contact { align-items: center; }
+    .footer-phone-label { text-align: center; }
+  }
+  @media (max-width: 520px) {
+    section { padding: 60px 4%; }
+    .hero { padding: 90px 4% 60px; }
+    .hero-stats { grid-template-columns: 1fr 1fr; }
+    .hero-stats .stat-card:last-child { grid-column: 1 / -1; }
+    .cta-form { flex-direction: column; align-items: stretch; }
+    .cta-form input { min-width: unset; }
+    .footer-inner { flex-direction: column; align-items: center; text-align: center; }
+    .footer-contact { align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Solar<span>Brilho</span></div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#porque">Por que limpar?</a></li>
+    <li><a href="#vantagens">Vantagens</a></li>
+    <li><a href="#como">Como funciona</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a href="#contato" class="nav-cta">Solicitar Orçamento</a>
+  <button class="nav-toggle" id="navToggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-grid">
+    <div class="hero-content">
+      <div class="hero-badge"><i class="ph ph-sun"></i> Serviço Especializado</div>
+      <h1>Sua Placa Solar <span class="highlight">Limpa</span> Gera Mais Energia</h1>
+      <p>Placa solar suja pode perder até 40% da eficiência. Limpeza profissional recupera toda a produção e protege o seu investimento.</p>
+      <div class="hero-btns">
+        <a href="#contato" class="btn-primary"><i class="ph ph-sun"></i> Solicitar Orçamento</a>
+        <a href="#porque" class="btn-secondary">Saber mais <i class="ph ph-arrow-right"></i></a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-num">40%</div>
+          <div class="stat-label">Perda de energia com sujeira</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">+R$</div>
+          <div class="stat-label">Economia na conta de luz</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Recuperação de eficiência</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="panel-wrapper">
+        <div class="sun-icon">☀</div>
+        <div class="panel-img" id="solarPanel"></div>
+        <div class="panel-label">✓ Placa Limpa = Máxima Eficiência</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POR QUE LIMPAR -->
+<section class="why-section" id="porque">
+  <div class="why-grid">
+    <div class="why-content">
+      <div class="section-tag gold">Por que limpar?</div>
+      <h2>Sujeira é o Inimigo Invisível da sua Energia</h2>
+      <p class="subtitle">Poeira, fuligem, folhas e dejetos de pássaros formam uma camada que bloqueia a luz solar, reduzindo drasticamente a geração de energia.</p>
+      <ul class="why-list">
+        <li class="why-item">
+          <div class="why-icon orange"><i class="ph ph-cloud-fog" style="font-size:1.4rem;color:#D4881A"></i></div>
+          <div class="why-item-text">
+            <h3>Poeira e Poluição</h3>
+            <p>Acúmulo diário invisível que reduz a passagem da luz em até 20% em apenas alguns meses.</p>
+          </div>
+        </li>
+        <li class="why-item">
+          <div class="why-icon blue"><i class="ph ph-bird" style="font-size:1.4rem;color:#0A6EBD"></i></div>
+          <div class="why-item-text">
+            <h3>Dejetos de Aves</h3>
+            <p>Altamente corrosivos, danificam o vidro e criam manchas permanentes se não tratados a tempo.</p>
+          </div>
+        </li>
+        <li class="why-item">
+          <div class="why-icon orange"><i class="ph ph-leaf" style="font-size:1.4rem;color:#D4881A"></i></div>
+          <div class="why-item-text">
+            <h3>Folhas e Resíduos Orgânicos</h3>
+            <p>Bloqueiam células inteiras e causam o efeito "ponto quente", que danifica o painel permanentemente.</p>
+          </div>
+        </li>
+        <li class="why-item">
+          <div class="why-icon green"><i class="ph ph-currency-circle-dollar" style="font-size:1.4rem;color:#0d7a50"></i></div>
+          <div class="why-item-text">
+            <h3>Prejuízo Financeiro Real</h3>
+            <p>Cada % de eficiência perdida é dinheiro saindo do seu bolso na conta de luz todo mês.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <div class="loss-visual">
+        <div class="loss-title">⚡ Eficiência por Estado da Placa</div>
+        <div class="meter-row">
+          <div class="meter-label"><span>🟢 Placa Limpa</span><span>100%</span></div>
+          <div class="meter-bar"><div class="meter-fill bar-clean"></div></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-label"><span>🟡 Pouca Sujeira</span><span>75%</span></div>
+          <div class="meter-bar"><div class="meter-fill bar-dust"></div></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-label"><span>🟠 Sujeira Moderada</span><span>55%</span></div>
+          <div class="meter-bar"><div class="meter-fill bar-dirty"></div></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-label"><span>🔴 Muito Suja</span><span>30%</span></div>
+          <div class="meter-bar"><div class="meter-fill bar-very"></div></div>
+        </div>
+        <div class="loss-note">Com 30% de eficiência, você <strong>perde 70% da energia gerada</strong> — dinheiro que poderia economizar todo mês.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VANTAGENS -->
+<section class="advantages-section" id="vantagens">
+  <div class="advantages-header">
+    <div class="section-tag">Vantagens</div>
+    <h2>Por que Manter sua Placa Sempre Limpa?</h2>
+    <p class="subtitle">Investir em limpeza regular é a forma mais simples e barata de aumentar o retorno do seu sistema solar.</p>
+  </div>
+  <div class="advantages-grid">
+    <div class="adv-card c1">
+      <div class="adv-num">01</div>
+      <span class="adv-emoji"><i class="ph ph-lightning" style="color:#0A6EBD"></i></span>
+      <h3>Mais Energia Gerada</h3>
+      <p>Recupere até 40% da produção perdida. Placas limpas captam a luz solar de forma eficiente e geram mais kWh todos os dias.</p>
+    </div>
+    <div class="adv-card c2">
+      <div class="adv-num">02</div>
+      <span class="adv-emoji"><i class="ph ph-piggy-bank" style="color:#D4881A"></i></span>
+      <h3>Economia Real na Conta</h3>
+      <p>Mais geração significa menos energia comprada da distribuidora. O retorno da limpeza acontece já no próximo ciclo de faturamento.</p>
+    </div>
+    <div class="adv-card c3">
+      <div class="adv-num">03</div>
+      <span class="adv-emoji"><i class="ph ph-shield-check" style="color:#1DB87A"></i></span>
+      <h3>Proteção do Investimento</h3>
+      <p>Sujeira corrosiva e pontos quentes danificam os painéis. Limpeza regular evita falhas prematuras e prolonga a vida útil em anos.</p>
+    </div>
+    <div class="adv-card c4">
+      <div class="adv-num">04</div>
+      <span class="adv-emoji"><i class="ph ph-certificate" style="color:#9b59b6"></i></span>
+      <h3>Garantia de Fábrica Mantida</h3>
+      <p>Muitos fabricantes exigem manutenção regular para manter a garantia ativa. Limpeza profissional garante sua cobertura.</p>
+    </div>
+    <div class="adv-card c5">
+      <div class="adv-num">05</div>
+      <span class="adv-emoji"><i class="ph ph-plant" style="color:#e74c3c"></i></span>
+      <h3>Mais Sustentável</h3>
+      <p>Placa eficiente gera mais energia limpa, reduzindo ainda mais sua pegada de carbono e contribuindo para o meio ambiente.</p>
+    </div>
+    <div class="adv-card c6">
+      <div class="adv-num">06</div>
+      <span class="adv-emoji"><i class="ph ph-magnifying-glass" style="color:#1abc9c"></i></span>
+      <h3>Inspeção Profissional</h3>
+      <p>Nossa equipe identifica micro-rachaduras, conexões soltas e problemas antes que virem falhas caras. Prevenção que economiza.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ANTES E DEPOIS -->
+<section class="compare-section" id="comparativo">
+  <div class="compare-header">
+    <div class="section-tag">Comparativo</div>
+    <h2>Antes e Depois da Limpeza</h2>
+    <p class="subtitle">Veja o impacto real que a limpeza profissional causa na produção de energia do seu sistema.</p>
+  </div>
+  <div class="slider-container">
+    <div class="compare-panels">
+      <div class="compare-panel">
+        <div class="panel-before" id="beforePanel"></div>
+        <div class="panel-overlay before-overlay">ANTES — Suja</div>
+      </div>
+      <div class="compare-panel">
+        <div class="panel-after" id="afterPanel"></div>
+        <div class="panel-overlay after-overlay">DEPOIS — Limpa ✓</div>
+      </div>
+    </div>
+    <div class="compare-result">
+      <div class="result-item">
+        <div class="result-val neg">-40%</div>
+        <div class="result-label">Energia perdida (suja)</div>
+      </div>
+      <div class="result-item">
+        <div class="result-val pos">+40%</div>
+        <div class="result-label">Recuperação imediata</div>
+      </div>
+      <div class="result-item">
+        <div class="result-val pos">100%</div>
+        <div class="result-label">Eficiência restaurada</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section class="how-section" id="como">
+  <div class="how-header">
+    <div class="section-tag">Como Funciona</div>
+    <h2>Processo Simples e Seguro</h2>
+    <p class="subtitle">Equipe especializada com equipamentos profissionais. Rápido, eficiente e sem riscos para o seu sistema.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-icon"><i class="ph ph-device-mobile" style="color:#0A6EBD;font-size:2rem"></i></div>
+      <h3>Agendamento</h3>
+      <p>Entre em contato pelo WhatsApp ou formulário. Marcamos um horário conveniente para você.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-icon"><i class="ph ph-magnifying-glass-plus" style="color:#0A6EBD;font-size:2rem"></i></div>
+      <h3>Inspeção Inicial</h3>
+      <p>Avaliamos o estado das placas, identificamos danos e medimos a geração atual antes da limpeza.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-icon"><i class="ph ph-drop" style="color:#0A6EBD;font-size:2rem"></i></div>
+      <h3>Limpeza Profissional</h3>
+      <p>Utilizamos água purificada e produtos biodegradáveis. Sem risco elétrico, sem arranhões no vidro.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <div class="step-icon"><i class="ph ph-check-circle" style="color:#0A6EBD;font-size:2rem"></i></div>
+      <h3>Verificação Final</h3>
+      <p>Medimos a geração após a limpeza e entregamos relatório de desempenho com fotos do serviço.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section class="testimonials-section">
+  <div class="test-header">
+    <div class="section-tag green">Depoimentos</div>
+    <h2>O que Nossos Clientes Dizem</h2>
+    <p class="subtitle">Resultados reais de quem já investiu na limpeza profissional das placas solares.</p>
+  </div>
+  <div class="test-grid">
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <blockquote>"Meu sistema estava gerando muito menos do que o esperado. Após a limpeza, recuperei quase toda a produção. A conta de luz do mês seguinte foi R$180 menor!"</blockquote>
+      <div class="test-author">
+        <div class="author-avatar av1">MR</div>
+        <div>
+          <div class="author-name">Marcos Rodrigues</div>
+          <div class="author-city">Campo Grande, MS</div>
+        </div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <blockquote>"Achei que as placas limpavam sozinhas com a chuva. Que engano! Após o serviço profissional, a diferença no monitor de geração foi imediata e impressionante."</blockquote>
+      <div class="test-author">
+        <div class="author-avatar av2">CS</div>
+        <div>
+          <div class="author-name">Carla Souza</div>
+          <div class="author-city">Dourados, MS</div>
+        </div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <blockquote>"Equipe super profissional, cuidadosa e rápida. Fizeram inspeção completa e encontraram uma placa com problema antes que virasse prejuízo maior. Vale muito!"</blockquote>
+      <div class="test-author">
+        <div class="author-avatar av3">JP</div>
+        <div>
+          <div class="author-name">João Pedro Lima</div>
+          <div class="author-city">Três Lagoas, MS</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section" id="faq">
+  <div class="faq-container">
+    <div class="faq-header">
+      <div class="section-tag">Perguntas Frequentes</div>
+      <h2>Dúvidas Comuns</h2>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFAQ(this)">
+        Com que frequência devo limpar as placas solares?
+        <span class="faq-chevron">▾</span>
+      </button>
+      <div class="faq-answer"><p>Recomendamos limpeza a cada 3 a 6 meses, dependendo da região. Cidades com muito trânsito, poeira ou perto de lavouras podem precisar de manutenção mensal. Monitorar a geração é a melhor forma de saber quando está na hora.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFAQ(this)">
+        A limpeza pode danificar minhas placas?
+        <span class="faq-chevron">▾</span>
+      </button>
+      <div class="faq-answer"><p>Não! Nossa equipe utiliza técnicas e produtos específicos para painéis fotovoltaicos. Água purificada desmineralizada e panos macios que não arranham o vidro. O processo é seguro e não interfere com o funcionamento elétrico do sistema.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFAQ(this)">
+        A chuva não já limpa as placas?
+        <span class="faq-chevron">▾</span>
+      </button>
+      <div class="faq-answer"><p>Infelizmente não. A chuva remove apenas parte da sujeira superficial e, ao secar, deixa resíduos minerais que formam crostas. Dejetos de aves, poeira fina e gordura exigem limpeza profissional com produtos específicos para remoção adequada.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFAQ(this)">
+        Preciso desligar o sistema durante a limpeza?
+        <span class="faq-chevron">▾</span>
+      </button>
+      <div class="faq-answer"><p>Nossa equipe segue todos os protocolos de segurança elétrica. Em geral, realizamos a limpeza no início da manhã ou final da tarde, quando a irradiação é menor. O sistema pode continuar funcionando, mas nossa equipe avalia caso a caso para garantir segurança total.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFAQ(this)">
+        Quanto tempo demora o serviço?
+        <span class="faq-chevron">▾</span>
+      </button>
+      <div class="faq-answer"><p>Para residências com sistemas de até 20 painéis, o serviço completo (inspeção + limpeza + verificação) dura entre 1h e 2h. Sistemas maiores e comerciais são avaliados individualmente e o prazo informado no orçamento.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFAQ(this)">
+        O serviço tem garantia?
+        <span class="faq-chevron">▾</span>
+      </button>
+      <div class="faq-answer"><p>Sim! Garantimos a qualidade do serviço e entregamos relatório fotográfico antes e depois. Caso detecte qualquer problema dentro de 30 dias relacionado ao serviço prestado, retornamos sem custo adicional.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-section" id="contato">
+  <div class="section-tag" style="background: rgba(255,255,255,0.2); color: white;">Solicite Orçamento</div>
+  <h2>Recupere a Energia Perdida Hoje Mesmo!</h2>
+  <p>Deixe seu contato e nossa equipe entra em touch em até 2 horas com o orçamento sem compromisso.</p>
+  <div class="cta-form">
+    <input type="text" placeholder="Seu nome" />
+    <input type="tel" placeholder="WhatsApp" />
+  </div>
+  <a href="https://wa.me/5567991084366?text=Olá! Gostaria de um orçamento para limpeza de placas solares." class="btn-wpp" target="_blank">
+    <i class="ph ph-whatsapp-logo" style="font-size:1.4rem"></i> Chamar no WhatsApp
+  </a>
+  <p class="cta-note" style="margin-top: 1rem;">Atendimento de segunda a sábado · Orçamento 100% gratuito</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Solar<span>Brilho</span></div>
+    <div class="footer-copy">© 2025 SolarBrilho · Limpeza Profissional de Placas Solares · Campo Grande, MS</div>
+    <div class="footer-contact">
+      <div class="footer-phone-label">Fale conosco agora</div>
+      <a href="https://wa.me/5567991084366" class="footer-phone" target="_blank">
+        <i class="ph ph-whatsapp-logo"></i>
+        (67) 99108-4366
+      </a>
+    </div>
+  </div>
+</footer>
+
+<!-- WHATSAPP FLUTUANTE -->
+<div class="wpp-float">
+  <div class="wpp-tooltip">Fale conosco agora!</div>
+  <a href="https://wa.me/5567991084366?text=Olá! Gostaria de um orçamento para limpeza de placas solares." class="wpp-btn" target="_blank" aria-label="WhatsApp">
+    <i class="ph ph-whatsapp-logo"></i>
+  </a>
+</div>
+
+<script>
+  // Gera células do painel hero
+  const panel = document.getElementById('solarPanel');
+  if (panel) {
+    for (let i = 0; i < 24; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell clean';
+      panel.appendChild(cell);
+    }
+  }
+
+  // Gera células antes/depois
+  const before = document.getElementById('beforePanel');
+  const after = document.getElementById('afterPanel');
+  if (before && after) {
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement('div');
+      b.className = 'mini-cell b';
+      before.appendChild(b);
+      const a = document.createElement('div');
+      a.className = 'mini-cell c';
+      after.appendChild(a);
+    }
+  }
+
+  // FAQ
+  function toggleFAQ(btn) {
+    const item = btn.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Mobile nav
+  const toggle = document.getElementById('navToggle');
+  const links = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => links.classList.toggle('open'));
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.classList.remove('open')));
+
+  // Animação de entrada suave ao rolar
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.adv-card, .step-card, .test-card, .why-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
